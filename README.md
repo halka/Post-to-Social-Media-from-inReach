@@ -152,6 +152,19 @@ Create an app password in Bluesky under **Settings → Privacy and security → 
 | `BLUESKY_APP_PASSWORD` | Secret | Required | The app password |
 | `BLUESKY_SERVICE` | Text | Optional | Your PDS, e.g. `https://your-pds.example`, if your account is not on bsky.social |
 
+The map link is not left in the text. It is attached as a link card instead:
+
+```
+📍なう 35.681236, 139.767125 (Google Maps)
+銀の鈴広場（千代田区丸の内一丁目）
+```
+
+- The title is the coordinates, and it links to Google Maps.
+- The description is the place name from [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/) (reverse geocoding, in Japanese): `landmark（address）`, or only the address when there is no landmark. If the street-level lookup finds nothing, the city is used.
+- If the place cannot be found (open sea, no signal to the service, or its rate limit), the description is `どこかわからん！`.
+- The message is not repeated in the card; it is in the post text. When the email has no GPS fix, there is no map link, so there is no card.
+- Each post makes one or two requests to Nominatim. The app name is the only thing sent to identify it.
+
 </details>
 
 <details>
@@ -530,6 +543,19 @@ Bluesky の **設定 → プライバシーとセキュリティ → アプリ�
 | `BLUESKY_IDENTIFIER` | テキスト | 必須 | ハンドル（例：`you.bsky.social`） |
 | `BLUESKY_APP_PASSWORD` | シークレット | 必須 | アプリパスワード |
 | `BLUESKY_SERVICE` | テキスト | 任意 | bsky.social 以外の PDS のアカウントの場合、その PDS（例：`https://your-pds.example`） |
+
+地図リンクは本文には残さず、リンクカードとして付けます。
+
+```
+📍なう 35.681236, 139.767125 (Google Maps)
+銀の鈴広場（千代田区丸の内一丁目）
+```
+
+- タイトルは緯度経度で、Google Maps へのリンクです。
+- 説明文は [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/) の逆ジオコーディング（日本語）で引いた地名です。ランドマークがあれば `ランドマーク（住所）`、なければ住所だけです。番地レベルで見つからなければ市区町村で引き直します。
+- 地名が取れないとき（外洋、サービスに接続できない、アクセス制限など）は `どこかわからん！` になります。
+- メッセージはカードに繰り返しません（本文にあるため）。GPS の位置情報がないメールは地図リンクがないので、カードも付きません。
+- 1 回の投稿で Nominatim へ 1〜2 回問い合わせます。送るのは識別用のアプリ名だけです。
 
 </details>
 
