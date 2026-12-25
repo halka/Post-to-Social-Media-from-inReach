@@ -1,3 +1,4 @@
+import { lookupPlaceName } from '../place-name.js';
 import { baseUrl, postJson } from './http.js';
 import type { Destination } from './index.js';
 
@@ -41,13 +42,18 @@ export const bluesky: Destination = {
 		const { mapUrl } = post;
 		const text = mapUrl ? post.text.split(mapUrl).join('').trimEnd() : post.text;
 		const facets = linkFacets(text);
+		// Card: the coordinates as the title, the place ("landmark（address）" or the address) as the description.
+		// The message is already in the text, so it is not repeated.
+		const place = mapUrl && post.latitude !== null && post.longitude !== null
+			? await lookupPlaceName(post.latitude, post.longitude)
+			: null;
 		const embed = mapUrl
 			? {
 					$type: 'app.bsky.embed.external',
 					external: {
 						uri: mapUrl,
-						title: `Google Maps (${post.latitude}, ${post.longitude})`,
-						description: (post.message ?? '').slice(0, 200),
+						title: `📍なう ${post.latitude}, ${post.longitude} (Google Maps)`,
+						description: place?.label ?? 'どこかわからん！',
 					},
 				}
 			: undefined;
