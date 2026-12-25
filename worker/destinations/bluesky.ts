@@ -31,13 +31,26 @@ function xrpc(service: string, method: string, body: object, accessJwt?: string)
 export const bluesky: Destination = {
 	name: 'Bluesky',
 	configured: (env) => Boolean(env.BLUESKY_IDENTIFIER && env.BLUESKY_APP_PASSWORD),
-	async post({ text }, env) {
+	async post(post, env) {
 		const service = baseUrl(env.BLUESKY_SERVICE || 'https://bsky.social');
 		const session = await xrpc(service, 'com.atproto.server.createSession', {
 			identifier: env.BLUESKY_IDENTIFIER,
 			password: env.BLUESKY_APP_PASSWORD,
 		});
+		// The map link is shown as a link card, so it is taken out of the text.
+		const { mapUrl } = post;
+		const text = mapUrl ? post.text.split(mapUrl).join('').trimEnd() : post.text;
 		const facets = linkFacets(text);
+		const embed = mapUrl
+			? {
+					$type: 'app.bsky.embed.external',
+					external: {
+						uri: mapUrl,
+						title: `Google Maps (${post.latitude}, ${post.longitude})`,
+						description: (post.message ?? '').slice(0, 200),
+					},
+				}
+			: undefined;
 		const created = await xrpc(
 			service,
 			'com.atproto.repo.createRecord',
@@ -49,6 +62,7 @@ export const bluesky: Destination = {
 					text,
 					createdAt: new Date().toISOString(),
 					...(facets.length > 0 ? { facets } : {}),
+					...(embed ? { embed } : {}),
 				},
 			},
 			session.accessJwt,

@@ -10,13 +10,13 @@
   },
   "devDependencies": {
     "@types/ngeohash": "^0.6.8",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "@types/twitter-text": "^3.1.10",
     "nostr-tools": "^2.25.2",
     "postal-mime": "^4.1.4",
     "twitter-api-v2": "^1.29.1",
     "twitter-text": "^3.1.0",
-    "typescript": "^5.6.0",
+    "typescript": "^7.1.2",
     "wrangler": "^4.149.0"
   },
   "dependencies": {
